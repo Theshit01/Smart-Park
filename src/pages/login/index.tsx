@@ -6,15 +6,25 @@ import logo from "@/assets/logo.png";
 import bg from "@/assets/bg.jpg";
 import lgbg from "@/assets/lgbg.jpg";
 import { login } from "@/api/users";
+import { setToken } from "@/store/modules/authSlice";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 
 const Login = () => {
   const [form] = Form.useForm();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const handleLogin = () => {
     form
       .validateFields()
       .then(async (res) => {
-        const data = await login(res);
-        console.log(data);
+        setIsLoading(true);
+        const { data } = await login(res);
+        setIsLoading(false);
+        dispatch(setToken(data.token));
+        navigate("/", { replace: true });
       })
       .catch((err) => {
         console.log(err);
@@ -55,6 +65,7 @@ const Login = () => {
                 htmlType="submit"
                 style={{ width: "100%" }}
                 onClick={handleLogin}
+                loading={isLoading}
               >
                 登录
               </Button>
