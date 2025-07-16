@@ -1,9 +1,10 @@
 import icons from "./iconList";
 import { Menu } from "antd";
-import { getMenu } from "@/api/users";
 import logo from "@/assets/logo.png";
 import "./index.scss";
 import { useState, useEffect } from "react";
+import { useSelector } from "react-redux";
+import { useNavigate, useLocation } from "react-router-dom";
 
 interface MenuItem {
   label: string;
@@ -20,7 +21,10 @@ interface MenuItemFormData {
 }
 
 const NavLeft = () => {
+  const navigate = useNavigate();
+  const { menuList } = useSelector((state: any) => state.authSlice);
   const [menuData, setMenuData] = useState<MenuItem[]>([]);
+  const location = useLocation();
   function mapMenuItems(items: MenuItemFormData[]): any {
     return items.map((item: MenuItemFormData) => ({
       label: item.label,
@@ -31,13 +35,14 @@ const NavLeft = () => {
   }
 
   async function configMenu() {
-    const { data } = await getMenu();
-    setMenuData(mapMenuItems(data));
+    setMenuData(mapMenuItems(menuList));
   }
-
+  const handleClick = ({ key }: { key: string }) => {
+    navigate(key);
+  };
   useEffect(() => {
     configMenu();
-  }, []);
+  }, [menuList]);
   return (
     <div className="navLeft">
       <div className="logo">
@@ -49,6 +54,8 @@ const NavLeft = () => {
         defaultOpenKeys={["sub1"]}
         mode="inline"
         theme="dark"
+        selectedKeys={[location.pathname]}
+        onClick={handleClick}
         items={menuData}
       />
     </div>

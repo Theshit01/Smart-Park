@@ -36,7 +36,6 @@ http.interceptors.response.use(function (response: AxiosResponse) {
     message.error(res.code + ":" + res.message);
     return Promise.reject(new Error(res.message));
   } else {
-    message.success(res.message);
     return response.data;
   }
 });

@@ -4,6 +4,7 @@ export const authSlice = createSlice({
   name: "auth",
   initialState: {
     token: sessionStorage.getItem("token") || null,
+    menuList: [],
   },
   reducers: {
     setToken: (state, action) => {
@@ -14,9 +15,12 @@ export const authSlice = createSlice({
       state.token = "";
       sessionStorage.removeItem("token");
     },
+    setMenuList: (state, action) => {
+      state.menuList = action.payload;
+    },
   },
 });
 
-export const { setToken, clearToken } = authSlice.actions;
+export const { setToken, clearToken, setMenuList } = authSlice.actions;
 
 export default authSlice.reducer;

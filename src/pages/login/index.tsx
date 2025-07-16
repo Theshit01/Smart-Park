@@ -1,6 +1,6 @@
 import "./index.scss";
 
-import { Button, Form, Input } from "antd";
+import { Button, Form, Input, message } from "antd";
 import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import logo from "@/assets/logo.png";
 import bg from "@/assets/bg.jpg";
@@ -21,12 +21,16 @@ const Login = () => {
       .validateFields()
       .then(async (res) => {
         setIsLoading(true);
-        const { data } = await login(res);
+        const logData = await login(res);
         setIsLoading(false);
-        dispatch(setToken(data.token));
+        console.log(logData);
+        dispatch(setToken(logData.data.token));
+        sessionStorage.setItem("username", logData.data.username);
         navigate("/", { replace: true });
+        message.success(logData.message);
       })
       .catch((err) => {
+        setIsLoading(false);
         console.log(err);
       });
   };

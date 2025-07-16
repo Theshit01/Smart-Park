@@ -2,7 +2,7 @@ import http from "./http";
 
 interface ApiResponse {
   code: string;
-  messsage: string;
+  message: string;
   data: any;
 }
 

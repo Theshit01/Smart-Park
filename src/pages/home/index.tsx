@@ -2,6 +2,7 @@ import NavLeft from "@/components/navLeft";
 import MyBreadCrumb from "@/components/myBreadcrumb";
 import { Layout, theme } from "antd";
 import MyHeader from "@/components/header";
+import { Outlet } from "react-router-dom";
 const { Header, Content, Footer, Sider } = Layout;
 
 const Home = () => {
@@ -14,7 +15,13 @@ const Home = () => {
         <NavLeft />
       </Sider>
       <Layout>
-        <Header style={{ padding: 0, background: colorBgContainer }}>
+        <Header
+          style={{
+            paddingRight: "20px",
+            background: colorBgContainer,
+            textAlign: "right",
+          }}
+        >
           <MyHeader />
         </Header>
         <Content style={{ margin: "0 16px" }}>
@@ -25,7 +32,7 @@ const Home = () => {
               minHeight: 360,
             }}
           >
-            Bill is a cat.
+            <Outlet />
           </div>
         </Content>
         <Footer style={{ textAlign: "center" }}>
