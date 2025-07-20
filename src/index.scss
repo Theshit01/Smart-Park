@@ -44,3 +44,15 @@ ol {
   display: block;
   clear: both;
 }
+
+.search {
+  .ant-col {
+    display: flex;
+    p {
+      width: 90px;
+    }
+  }
+}
+.tr {
+  text-align: right;
+}

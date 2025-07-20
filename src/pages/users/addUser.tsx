@@ -1,5 +1,5 @@
 const AddUser = () => {
-  return <div>新增租户</div>;
+  return <div></div>;
 };
 
 export default AddUser;
