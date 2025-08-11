@@ -12,6 +12,7 @@ Mock.mock("https://www.demo.com/login", "post", (options: any) => {
       data: {
         username: "admin",
         token: "mocktoken123456admin",
+        btnAuth: ["add", "delete", "edit"],
       },
     };
   } else if (username === "manager" && password === "manager123123") {
@@ -21,6 +22,7 @@ Mock.mock("https://www.demo.com/login", "post", (options: any) => {
       data: {
         username: "manager",
         token: "mocktoken123456manager",
+        btnAuth: ["add", "edit"],
       },
     };
   } else if (username === "user" && password === "user123123") {
@@ -30,6 +32,7 @@ Mock.mock("https://www.demo.com/login", "post", (options: any) => {
       data: {
         username: "user",
         token: "mocktoken123456user",
+        btnAuth: ["add"],
       },
     };
   } else {
@@ -328,6 +331,58 @@ const managerMenuList = [
   },
 ];
 
+const customizeMenuList = [
+  {
+    icon: "DashboardOutlined",
+    label: "工作台",
+    key: "/dashboard",
+  },
+  {
+    icon: "TeamOutlined",
+    label: "租户管理",
+    key: "/users",
+    children: [
+      {
+        icon: "UnorderedListOutlined",
+        label: "租户列表",
+        key: "/users/list",
+      },
+    ],
+  },
+  {
+    icon: "LaptopOutlined",
+    label: "物业管理",
+    key: "/estate",
+    children: [
+      {
+        icon: "InsertRowLeftOutlined",
+        label: "楼宇管理",
+        key: "/estate/tenement",
+      },
+    ],
+  },
+  {
+    icon: "ToolOutlined",
+    label: "报修管理",
+    key: "/repair",
+  },
+  {
+    icon: "ToolOutlined",
+    label: "设备管理",
+    key: "/equipment",
+  },
+  {
+    icon: "ThunderboltOutlined",
+    label: "能源消耗",
+    key: "/energy",
+  },
+  {
+    icon: "UserOutlined",
+    label: "个人中心",
+    key: "/personal",
+  },
+];
+
 //菜单接口
 Mock.mock("https://www.demo.com/menu", "get", (options: any) => {
   const token = sessionStorage.getItem("token");
@@ -422,5 +477,219 @@ Mock.mock("https://www.demo.com/userList", "post", (options: any) => {
       ],
       total: 78,
     }),
+  };
+});
+// 批量删除接口
+Mock.mock("https://www.demo.com/delUser", "post", (options: any) => {
+  const id = JSON.parse(options.body);
+  return {
+    code: 200,
+    message: "删除成功",
+    data: {
+      id: id,
+    },
+  };
+});
+//编辑企业
+Mock.mock("https://www.demo.com/editUser", "post", (options: any) => {
+  console.log("编辑企业收到参数", JSON.parse(options.body));
+  return {
+    code: 200,
+    message: "成功",
+    data: "操作成功",
+  };
+});
+
+//获取房间列表的接口
+function generateRooms() {
+  const rooms = [];
+  for (let i = 0; i < 50; i++) {
+    const floor = 1 + Math.floor(i / 6); // 每6个房间一层
+    const roomNumber = floor * 100 + (101 + (i % 6)); // 计算房间号
+    rooms.push({
+      roomNumber,
+      decorationType: Mock.Random.pick(["毛坯", "精装"]),
+      area: Mock.Random.integer(70, 300),
+      unitPrice: Mock.Random.integer(1, 3),
+      src: "https://zos.alipayobjects.com/rmsportal/jkjgkEfvpUPVyRjUImniVslZfWPnJuuZ.png",
+    });
+  }
+  return rooms;
+}
+Mock.mock("https://www.demo.com/roomList", "post", (options: any) => {
+  console.log("收到房间id", JSON.parse(options.body));
+  return {
+    code: 200,
+    message: "成功",
+    data: {
+      rooms: generateRooms(),
+    },
+  };
+});
+
+// 合同管理接口
+Mock.mock("https://www.demo.com/contractList", "post", (options: any) => {
+  const { pageSize } = JSON.parse(options.body);
+  console.log("后端合同管理接到参数", JSON.parse(options.body));
+  return {
+    code: 200,
+    message: "成功",
+    data: Mock.mock({
+      [`list|${pageSize}`]: [
+        {
+          contractNo: '@string("number", 6)',
+          "type|1": ["租赁合同", "自定义合同", "购买合同"],
+          "name|1": [
+            "房屋租赁合同通用模版",
+            "车位租赁合同通用模版",
+            "商业房产买卖合同",
+          ],
+          "startDate|1": ["2023-01-01", "2023-03-05", "2023-04-01"],
+          "endDate|1": ["2024-01-01", "2024-03-05", "2024-04-01"],
+          "jia|1": ["万物科技有限公司", "大鱼网络科技", "六六信息技术有限公司"],
+          yi: "天明物业有限公司",
+          "status|1": ["1", "2", "3"],
+        },
+      ],
+      total: 54,
+    }),
+    // 生成55条数据
+  };
+});
+
+//账单管理
+Mock.mock("https://www.demo.com/billList", "post", (options: any) => {
+  const { pageSize } = JSON.parse(options.body);
+  console.log("后端账单管理接到参数", JSON.parse(options.body));
+  return {
+    code: 200,
+    message: "成功",
+    data: Mock.mock({
+      [`list|${pageSize}`]: [
+        {
+          accountNo: '@string("number", 6)',
+          "status|1": ["1", "2"],
+          "roomNo|1": [
+            "A1幢写字楼-201",
+            "B1幢写字楼-402",
+            "B2幢写字楼-701",
+            "C2幢写字楼-1601",
+          ],
+          "carNo|1": ["B109", "C227", "C106", "D158"],
+          "tel|1": ["@phone"],
+          "costName1|1": [1278.0, 2633.0, 3698.0],
+          costName2: "200元/月",
+          "costName3|1": ["25800/年", "19800/年"],
+          startDate: "2023-01-01",
+          endDate: "2024-01-01",
+          preferential: 0.0,
+          money: 26000.0,
+          "pay|1": ["微信", "支付宝", "现金", "银行卡转账"],
+        },
+      ],
+      total: 54,
+    }),
+    // 生成55条数据
+  };
+});
+
+// 设备管理
+Mock.mock("https://www.demo.com/equipmentList", "post", (options: any) => {
+  const { pageSize } = JSON.parse(options.body);
+  console.log("后端账单管理接到参数", JSON.parse(options.body));
+  return {
+    code: 200,
+    message: "请求成功",
+    data: Mock.mock({
+      [`list|${pageSize}`]: [
+        {
+          "id|+1": 1001,
+          "name|1": [
+            "智能供水机组",
+            "A1幢写字楼供暖设备",
+            "园区大门入口闸机",
+            "球机摄像头",
+            "C1幢写字楼中央空调",
+            "B区充电桩",
+            "B2-21-电梯",
+            "路灯设备1",
+          ],
+          "no|1": ["CP-ONYU-1098", "H876-09", "CDU-B09-21"], //设备编号
+          person: "@cname", //负责人
+          "tel|1": ["@phone"], //负责人电话
+          time: ["20年", "15年", "10年"], //理论寿命
+          rest: "7年", //剩余寿命
+          "status|1": ["1", "2", "3"], //1使用中2维护中 3以损坏
+          last: ["2023-11-11", "2024-05-06"], //最近保养日期
+          "type|1": ["型号1", "型号2", "型号3"],
+          "from|1": [
+            "上海科技股份有限公司",
+            "武汉能源设备有限公司",
+            "重庆某某照明有限公司",
+          ], //生产厂家
+        },
+      ],
+      total: 66,
+    }),
+  };
+});
+
+// 账号管理
+Mock.mock("https://www.demo.com/accountList", "post", (options: any) => {
+  //  const {page,pageSize,companyName,contact,phone}=JSON.parse(options.body);
+  console.log("后端账号管理接到参数", options);
+  return {
+    code: 200,
+    message: "成功",
+    data: {
+      list: [
+        {
+          id: 1001,
+          accountName: "xuchao",
+          auth: "admin",
+          person: "徐超",
+          tel: "188888888888",
+          department: "总裁办",
+          menu: menuList,
+        },
+        {
+          id: 1002,
+          accountName: "user01",
+          auth: "user",
+          person: "王丽丽",
+          tel: "17777777777",
+          department: "网推部",
+          menu: userMenuList,
+        },
+        {
+          id: 1003,
+          accountName: "manager01",
+          auth: "manager",
+          person: "刘伟",
+          tel: "16666666666",
+          department: "财务部",
+          menu: managerMenuList,
+        },
+        {
+          id: 1004,
+          accountName: "user02",
+          auth: "customize",
+          person: "张安定",
+          tel: "15555555555",
+          department: "企划部",
+          menu: customizeMenuList,
+        },
+        {
+          id: 1005,
+          accountName: "laowang",
+          auth: "user",
+          person: "王大大",
+          tel: "14444444444",
+          department: "总裁办",
+          menu: userMenuList,
+        },
+      ],
+      total: 5,
+    },
   };
 });

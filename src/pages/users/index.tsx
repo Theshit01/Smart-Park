@@ -1,79 +1,23 @@
-import { Col, Row, Card, Input, Button, Table, Pagination } from "antd";
-import type { TableProps, PaginationProps } from "antd";
+import {
+  Col,
+  Row,
+  Card,
+  Input,
+  Button,
+  Table,
+  Pagination,
+  Tag,
+  Popconfirm,
+  message,
+} from "antd";
+import { type TableProps, type PaginationProps } from "antd";
 import type { DataType } from "./interface";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
+import UserForm from "./userForm";
 import { getUserList } from "@/api/userList";
-
-const columns: TableProps<DataType>["columns"] = [
-  {
-    title: "NO.",
-    key: "index",
-    render(value, record, index) {
-      return index + 1;
-    },
-  },
-  {
-    title: "客户名称",
-    dataIndex: "name",
-    key: "name",
-  },
-  {
-    title: "经营状态 ",
-    dataIndex: "status",
-    key: "status",
-  },
-  {
-    title: "联系电话",
-    dataIndex: "tel",
-    key: "tel",
-  },
-  {
-    title: "所属行业",
-    dataIndex: "business",
-    key: "business",
-  },
-  {
-    title: "邮箱",
-    dataIndex: "email",
-    key: "email",
-  },
-  {
-    title: "同一信用代码",
-    dataIndex: "creditCode",
-    key: "creditCode",
-  },
-  {
-    title: "工商注册号",
-    dataIndex: "industryNum",
-    key: "industryNum",
-  },
-  {
-    title: "组织机构代码",
-    dataIndex: "organizationCode",
-    key: "organizationCode",
-  },
-  {
-    title: "法人名",
-    dataIndex: "legalPerson",
-    key: "legalPerson",
-  },
-  {
-    title: "操作",
-    key: "loperate",
-    render(value, record, index) {
-      return (
-        <>
-          <Button type="primary" className="mr" size="small">
-            编辑
-          </Button>
-          <Button type="primary" danger size="small">
-            删除
-          </Button>
-        </>
-      );
-    },
-  },
-];
+import { delUser } from "@/api/users";
+import { useDispatch } from "react-redux";
+import { setUserData, resetUserData } from "@/store/modules/userSlice";
 
 interface searchType {
   companyName: string;
@@ -93,6 +37,121 @@ const UserList = () => {
     contact: "",
     phone: "",
   });
+  const dispatch = useDispatch();
+  // 新增/编辑用户表单
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  // 弹窗title
+  const [modalTitle, setModalTitle] = useState<string>("");
+  // 禁用批量删除按钮
+  const isDisabled = useMemo(
+    () => (selectedRowKeys?.length ? false : true),
+    [selectedRowKeys]
+  );
+  const columns: TableProps<DataType>["columns"] = [
+    {
+      title: "NO.",
+      key: "index",
+      render(value, record, index) {
+        return index + 1;
+      },
+    },
+    {
+      title: "客户名称",
+      dataIndex: "name",
+      key: "name",
+    },
+    {
+      title: "经营状态 ",
+      dataIndex: "status",
+      key: "status",
+      render(value) {
+        if (value === "1") {
+          return <Tag color="green">经营中</Tag>;
+        } else if (value === "2") {
+          return <Tag color="#f50">暂停营业</Tag>;
+        } else {
+          return <Tag color="red">已关闭</Tag>;
+        }
+      },
+    },
+    {
+      title: "联系电话",
+      dataIndex: "tel",
+      key: "tel",
+    },
+    {
+      title: "所属行业",
+      dataIndex: "business",
+      key: "business",
+    },
+    {
+      title: "邮箱",
+      dataIndex: "email",
+      key: "email",
+    },
+    {
+      title: "同一信用代码",
+      dataIndex: "creditCode",
+      key: "creditCode",
+    },
+    {
+      title: "工商注册号",
+      dataIndex: "industryNum",
+      key: "industryNum",
+    },
+    {
+      title: "组织机构代码",
+      dataIndex: "organizationCode",
+      key: "organizationCode",
+    },
+    {
+      title: "法人名",
+      dataIndex: "legalPerson",
+      key: "legalPerson",
+    },
+    {
+      title: "操作",
+      key: "loperate",
+      render(value, record, index) {
+        return (
+          <>
+            <Button
+              type="primary"
+              onClick={() => edit(record)}
+              className="mr"
+              size="small"
+            >
+              编辑
+            </Button>
+            <Popconfirm
+              title="删除"
+              description="您确定要删除吗?"
+              okText="确认"
+              cancelText="取消"
+              onConfirm={() => onConfirm(record.id)}
+            >
+              <Button type="primary" danger size="small">
+                删除
+              </Button>
+            </Popconfirm>
+          </>
+        );
+      },
+    },
+  ];
+  // 编辑用户
+  const edit = (record: DataType) => {
+    // 将选中的用户数据存入redux
+    dispatch(setUserData(record));
+    setIsModalOpen(true);
+    setModalTitle("编辑用户");
+  };
+  const onConfirm = async (id: string) => {
+    const data = await delUser(id);
+    console.log(data);
+    message.success("删除成功");
+    loadData();
+  };
   const loadData = async () => {
     setLoading(true);
     const {
@@ -123,8 +182,41 @@ const UserList = () => {
     setPage(pageNumber);
     setPageSize(pageSize);
   };
+
+  const reset = () => {
+    setFormData({
+      companyName: "",
+      contact: "",
+      phone: "",
+    });
+    setSelectedRowKeys([]);
+    setPage(1);
+    setPageSize(10);
+    loadData();
+  };
+  // 批量删除
+  const batchDelete = async () => {
+    loadData();
+  };
+  // 模态框取消
+  const handleCancel = useCallback(() => {
+    setIsModalOpen(false);
+  }, []);
+  // 新增企业
+  const add = () => {
+    setIsModalOpen(true);
+    setModalTitle("新增企业");
+    // 重置redux中的用户数据
+    dispatch(resetUserData());
+  };
   return (
     <div className="user">
+      <MyUserForm
+        isModalOpen={isModalOpen}
+        modalTitle={modalTitle}
+        handleCancel={handleCancel}
+        loadData={loadData}
+      />
       <Card className="search">
         <Row gutter={16}>
           <Col span={7}>
@@ -152,14 +244,27 @@ const UserList = () => {
             />
           </Col>
           <Col span={3}>
-            <Button type="primary">查询</Button>
-            <Button className="ml">重置</Button>
+            <Button onClick={loadData} type="primary">
+              查询
+            </Button>
+            <Button onClick={reset} className="ml">
+              重置
+            </Button>
           </Col>
         </Row>
       </Card>
       <Card className="mt tr">
-        <Button type="primary">新增企业</Button>
-        <Button danger type="primary" className="ml">
+        <Button type="primary" onClick={add}>
+          新增企业
+        </Button>
+
+        <Button
+          danger
+          type="primary"
+          onClick={batchDelete}
+          disabled={isDisabled}
+          className="ml"
+        >
           批量删除
         </Button>
       </Card>
@@ -174,6 +279,8 @@ const UserList = () => {
       <Pagination
         className="mt fr"
         total={total}
+        current={page}
+        pageSize={pageSize}
         showSizeChanger
         showQuickJumper
         showTotal={(total) => `共 ${total} 条`}
@@ -182,5 +289,5 @@ const UserList = () => {
     </div>
   );
 };
-
+const MyUserForm = React.memo(UserForm);
 export default UserList;

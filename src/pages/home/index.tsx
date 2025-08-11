@@ -24,7 +24,14 @@ const Home = () => {
         >
           <MyHeader />
         </Header>
-        <Content style={{ margin: "0 16px" }}>
+        <Content
+          style={{
+            margin: "0 16px",
+            height: "90vh",
+            overflowY: "auto",
+            overflowX: "hidden",
+          }}
+        >
           <MyBreadCrumb />
           <div
             style={{
@@ -36,7 +43,7 @@ const Home = () => {
           </div>
         </Content>
         <Footer style={{ textAlign: "center" }}>
-          Ant Design ©{new Date().getFullYear()} Created by Ant UED
+          Peng Yuan ©{new Date().getFullYear()} Created by xj UED
         </Footer>
       </Layout>
     </Layout>

@@ -13,7 +13,7 @@ export const authSlice = createSlice({
     },
     clearToken: (state) => {
       state.token = "";
-      sessionStorage.removeItem("token");
+      sessionStorage.clear();
     },
     setMenuList: (state, action) => {
       state.menuList = action.payload;

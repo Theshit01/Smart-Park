@@ -26,6 +26,7 @@ const Login = () => {
         console.log(logData);
         dispatch(setToken(logData.data.token));
         sessionStorage.setItem("username", logData.data.username);
+        sessionStorage.setItem("btnAuth", JSON.stringify(logData.data.btnAuth));
         navigate("/", { replace: true });
         message.success(logData.message);
       })

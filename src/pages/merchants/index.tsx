@@ -1,5 +1,105 @@
+import { Carousel, Card, Row, Col, List, Avatar, Statistic } from "antd";
+import { ArrowDownOutlined, ArrowUpOutlined } from "@ant-design/icons";
+import pic1 from "@/assets/1.jpg";
+import pic2 from "@/assets/2.jpg";
+import pic3 from "@/assets/3.jpg";
+
+const data = [
+  {
+    title: "Ant Design Title 1",
+  },
+  {
+    title: "Ant Design Title 2",
+  },
+  {
+    title: "Ant Design Title 3",
+  },
+  {
+    title: "Ant Design Title 4",
+  },
+];
 const Merchants = () => {
-  return <div>招商管理</div>;
+  return (
+    <div>
+      <Card>
+        <div style={{ width: "1200px", margin: "auto" }}>
+          <Carousel arrows autoplay>
+            <div>
+              <img src={pic1} alt="" />
+            </div>
+            <div>
+              <img src={pic2} alt="" />
+            </div>
+            <div>
+              <img src={pic3} alt="" />
+            </div>
+          </Carousel>
+        </div>
+      </Card>
+
+      <Row gutter={16} className="mt">
+        <Col span={12}>
+          <Card>
+            {" "}
+            <List
+              itemLayout="horizontal"
+              dataSource={data}
+              renderItem={(item, index) => (
+                <List.Item>
+                  <List.Item.Meta
+                    avatar={
+                      <Avatar
+                        src={`https://api.dicebear.com/7.x/miniavs/svg?seed=${index}`}
+                      />
+                    }
+                    title={<a href="https://ant.design">{item.title}</a>}
+                    description="Ant Design, a design language for background applications, is refined by Ant UED Team"
+                  />
+                </List.Item>
+              )}
+            />
+          </Card>
+        </Col>
+
+        <Col span={12}>
+          <Card>
+            <Statistic
+              title="新增客户"
+              value={11.28}
+              precision={2}
+              valueStyle={{ color: "#3f8600" }}
+              prefix={<ArrowUpOutlined />}
+              suffix="%"
+            />
+            <Statistic
+              title="续签客户"
+              value={9.3}
+              precision={2}
+              valueStyle={{ color: "#cf1322" }}
+              prefix={<ArrowDownOutlined />}
+              suffix="%"
+            />
+            <Statistic
+              title="退租客户"
+              value={9.3}
+              precision={2}
+              valueStyle={{ color: "#cf1322" }}
+              prefix={<ArrowDownOutlined />}
+              suffix="%"
+            />
+            <Statistic
+              title="意向客户"
+              value={11.28}
+              precision={2}
+              valueStyle={{ color: "#3f8600" }}
+              prefix={<ArrowUpOutlined />}
+              suffix="%"
+            />
+          </Card>
+        </Col>
+      </Row>
+    </div>
+  );
 };
 
 export default Merchants;
